@@ -1,0 +1,1296 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#e8352e">
+<title>一元夺宝 · 1元赢好物</title>
+<style>
+  :root {
+    --red: #e8352e;
+    --red-dark: #b81414;
+    --red-soft: #ff5a3c;
+    --gold: #ffd36b;
+    --gold-deep: #f5a623;
+    --ink: #1f2329;
+    --ink-2: #5b6472;
+    --ink-3: #9aa3b0;
+    --line: #eef0f3;
+    --bg: #f3f4f7;
+    --card: #ffffff;
+    --radius: 18px;
+    --shadow: 0 6px 20px rgba(28, 32, 44, .06);
+    --shadow-btn: 0 6px 14px rgba(232, 53, 46, .32);
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  [hidden] { display: none !important; }
+
+  html, body { margin: 0; padding: 0; }
+
+  body {
+    background: #e9eaee;
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+      "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+  button:focus-visible { outline: 2px solid var(--gold-deep); outline-offset: 2px; }
+
+  .phone {
+    position: relative;
+    max-width: 460px;
+    margin: 0 auto;
+    min-height: 100vh;
+    background: var(--bg);
+    box-shadow: 0 0 70px rgba(25, 28, 38, .16);
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+
+  /* ================= Hero ================= */
+  .hero {
+    position: relative;
+    padding: 16px 18px 0;
+    background:
+      radial-gradient(90% 70% at 85% -10%, #ff8a4c 0%, rgba(255, 138, 76, 0) 60%),
+      radial-gradient(80% 80% at 0% 110%, #ff5a3c 0%, rgba(255, 90, 60, 0) 55%),
+      linear-gradient(160deg, #ff4a32 0%, #e8352e 45%, #b81414 100%);
+    border-radius: 0 0 30px 30px;
+    color: #fff;
+    overflow: hidden;
+  }
+
+  .hero::after {
+    content: "";
+    position: absolute;
+    inset: auto -20% -62% -20%;
+    height: 72%;
+    background: radial-gradient(closest-side, rgba(255, 211, 107, .26), transparent);
+    pointer-events: none;
+  }
+
+  .hero-deco { position: absolute; inset: 0; pointer-events: none; }
+
+  .coin {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    font-weight: 900;
+    font-size: 15px;
+    color: #9a5b00;
+    background: linear-gradient(145deg, #ffe9a8, #ffc247 60%, #e8a10f);
+    box-shadow: inset 0 -2px 4px rgba(154, 91, 0, .25), 0 4px 10px rgba(0, 0, 0, .12);
+    opacity: .9;
+  }
+  .coin-a { top: 27%; right: 16px; transform: rotate(14deg); animation: floaty 5s ease-in-out infinite; }
+  .coin-b { top: 55%; right: 62px; width: 24px; height: 24px; font-size: 11px; transform: rotate(-12deg); animation: floaty 6s ease-in-out infinite .8s; }
+  .coin-c { top: 17%; left: 44%; width: 20px; height: 20px; font-size: 9px; transform: rotate(20deg); opacity: .6; animation: floaty 7s ease-in-out infinite 1.4s; }
+
+  @keyframes floaty {
+    0%, 100% { translate: 0 0; }
+    50% { translate: 0 -9px; }
+  }
+
+  .topbar {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .brand { display: flex; align-items: center; gap: 8px; }
+
+  .brand-logo {
+    width: 30px;
+    height: 30px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    font-weight: 900;
+    font-size: 16px;
+    color: #7a3d00;
+    background: linear-gradient(145deg, #ffe9a8, #ffc247 65%, #e8a10f);
+    box-shadow: inset 0 -2px 3px rgba(122, 61, 0, .25);
+  }
+
+  .brand-name { font-size: 15px; font-weight: 800; letter-spacing: .5px; }
+
+  .wallet {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    background: rgba(255, 255, 255, .16);
+    border: 1px solid rgba(255, 255, 255, .22);
+    padding: 5px 8px 5px 10px;
+    border-radius: 999px;
+    backdrop-filter: blur(6px);
+  }
+  .wallet-label { opacity: .8; }
+  .wallet b { font-variant-numeric: tabular-nums; font-size: 13px; }
+
+  .icon-btn {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .22);
+    font-size: 11px;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+    margin-left: 2px;
+  }
+
+  .hero-copy { position: relative; z-index: 2; padding: 26px 2px 18px; }
+  .hero-copy h1 {
+    margin: 0;
+    font-size: 38px;
+    line-height: 1.05;
+    font-weight: 900;
+    letter-spacing: -1px;
+    text-shadow: 0 6px 24px rgba(120, 0, 0, .25);
+  }
+  .hero-copy h1 .gold {
+    background: linear-gradient(180deg, #fff3c9, #ffd36b 55%, #ffb300);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .hero-copy p { margin: 8px 0 0; font-size: 13px; opacity: .82; letter-spacing: 1.5px; }
+
+  .marquee {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+    padding: 9px 12px;
+    border-radius: 12px;
+    background: rgba(70, 8, 8, .28);
+    border: 1px solid rgba(255, 255, 255, .14);
+    backdrop-filter: blur(6px);
+    font-size: 11.5px;
+    overflow: hidden;
+  }
+  .marquee > span { flex-shrink: 0; }
+  .marquee-track {
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: rgba(255, 255, 255, .92);
+    transition: opacity .18s ease;
+  }
+  .marquee-track b { color: var(--gold); }
+
+  /* ================= Tabs ================= */
+  .tabs {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    gap: 7px;
+    padding: 12px 16px 10px;
+    background: linear-gradient(rgba(243, 244, 247, .96), rgba(243, 244, 247, .88));
+    backdrop-filter: blur(10px);
+  }
+
+  .tab {
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    color: var(--ink-2);
+    background: #fff;
+    box-shadow: inset 0 0 0 1px var(--line);
+    transition: all .18s ease;
+    white-space: nowrap;
+  }
+  .tab.active {
+    color: #fff;
+    background: linear-gradient(135deg, #ff5a3c, #e8352e);
+    box-shadow: var(--shadow-btn);
+    font-weight: 700;
+  }
+
+  /* ================= Product grid ================= */
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    padding: 14px 16px 4px;
+  }
+
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    animation: cardIn .35s ease both;
+  }
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card-img {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    cursor: pointer;
+  }
+  .card-img::before {
+    content: "";
+    position: absolute;
+    width: 58%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .5);
+  }
+  .card-img .emoji {
+    position: relative;
+    font-size: 54px;
+    filter: drop-shadow(0 8px 12px rgba(0, 0, 0, .12));
+    transform: rotate(-6deg);
+    transition: transform .35s ease;
+  }
+  .card:hover .card-img .emoji { transform: rotate(0deg) scale(1.08); }
+
+  .tag {
+    position: absolute;
+    left: 7px;
+    top: 7px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 700;
+    color: #7a3d00;
+    background: linear-gradient(135deg, #fff1c2, #ffcf5c);
+    box-shadow: 0 2px 6px rgba(180, 120, 0, .18);
+  }
+  .tag.done { color: #fff; background: rgba(60, 66, 80, .78); }
+
+  .clock {
+    position: absolute;
+    right: 7px;
+    bottom: 7px;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 3px 7px;
+    border-radius: 999px;
+    background: rgba(20, 18, 24, .4);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .2px;
+    backdrop-filter: blur(4px);
+  }
+  .clock b { font-variant-numeric: tabular-nums; font-weight: 700; }
+  .clock.done { background: rgba(232, 53, 46, .9); }
+
+  .card-body { padding: 10px 12px 12px; display: flex; flex-direction: column; flex: 1; }
+
+  .card-name {
+    margin: 0 0 8px;
+    font-size: 13px;
+    line-height: 1.45;
+    font-weight: 600;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    min-height: 38px;
+  }
+
+  .bar {
+    height: 6px;
+    border-radius: 999px;
+    background: #f0f1f4;
+    overflow: hidden;
+    margin: 0 0 6px;
+  }
+  .bar i {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #ffb347, #ff5a3c, #e8352e);
+    background-size: 200% 100%;
+    animation: flow 1.8s linear infinite;
+    transition: width .4s ease;
+  }
+  @keyframes flow { to { background-position: -200% 0; } }
+  .bar.big { height: 8px; margin: 10px 0 6px; }
+
+  .meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 4px;
+    font-size: 11px;
+    color: var(--ink-3);
+    margin-bottom: 10px;
+  }
+  .meta b { color: var(--red); font-weight: 700; font-variant-numeric: tabular-nums; }
+
+  .card-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: auto; }
+
+  .price { font-size: 16px; font-weight: 800; color: var(--red); white-space: nowrap; }
+  .price small { font-size: 10px; color: var(--ink-3); font-weight: 500; margin-left: 2px; }
+
+  .buy {
+    padding: 8px 12px;
+    border-radius: 999px;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    background: linear-gradient(135deg, #ff6a3d, #e8251d);
+    box-shadow: var(--shadow-btn);
+    transition: transform .12s ease;
+  }
+  .buy:active { transform: scale(.95); }
+
+  /* ================= Winners ================= */
+  .winners { padding: 20px 16px 8px; scroll-margin-top: 64px; }
+
+  .section-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 12px; }
+  .section-head h2 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: -.2px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-head h2::before {
+    content: "";
+    width: 4px;
+    height: 16px;
+    border-radius: 4px;
+    background: linear-gradient(#ffb347, #e8352e);
+  }
+  .section-sub { font-size: 11px; color: var(--ink-3); }
+
+  .winner-list {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+
+  .winner-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  .winner-row:last-child { border-bottom: none; }
+
+  .w-emoji {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    font-size: 20px;
+    background: #faf4ea;
+    flex-shrink: 0;
+  }
+  .w-main { flex: 1; min-width: 0; }
+  .w-top {
+    font-size: 13px;
+    color: var(--ink-2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .w-top b { color: var(--ink); }
+  .w-product { color: var(--red); font-weight: 600; }
+  .w-sub { font-size: 11px; color: var(--ink-3); margin-top: 2px; }
+  .w-sub b { color: var(--gold-deep); font-variant-numeric: tabular-nums; }
+  .w-badge {
+    font-size: 10px;
+    color: var(--gold-deep);
+    background: #fff7e6;
+    border: 1px solid #ffe4b3;
+    padding: 3px 8px;
+    border-radius: 999px;
+    flex-shrink: 0;
+  }
+
+  .page-foot { text-align: center; padding: 18px 16px 8px; color: #b3b9c4; font-size: 11px; }
+  .page-foot p { margin: 0; }
+
+  /* ================= Bottom nav ================= */
+  .bottom-nav {
+    position: fixed;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: 0;
+    width: min(100%, 460px);
+    display: flex;
+    justify-content: space-around;
+    padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+    background: rgba(255, 255, 255, .93);
+    backdrop-filter: blur(14px);
+    border-top: 1px solid rgba(0, 0, 0, .05);
+    z-index: 50;
+  }
+  .bn-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    font-size: 10.5px;
+    color: var(--ink-3);
+    width: 72px;
+    padding: 4px 0;
+    transition: color .15s ease;
+  }
+  .bn-item svg { width: 22px; height: 22px; }
+  .bn-item.active { color: var(--red); font-weight: 700; }
+
+  /* ================= Sheet / Modal ================= */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    background: rgba(18, 16, 24, .55);
+    backdrop-filter: blur(3px);
+    animation: fadeIn .2s ease;
+  }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  .sheet {
+    width: min(100%, 460px);
+    max-height: 92vh;
+    overflow-y: auto;
+    background: #fff;
+    border-radius: 26px 26px 0 0;
+    padding: 18px 18px calc(20px + env(safe-area-inset-bottom));
+    animation: slideUp .3s cubic-bezier(.22, 1, .36, 1);
+  }
+  @keyframes slideUp {
+    from { transform: translateY(44px); opacity: .6; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  .sheet-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .sheet-title { font-size: 16px; font-weight: 700; line-height: 1.45; }
+  .close {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: #f2f3f6;
+    color: var(--ink-2);
+    font-size: 18px;
+    line-height: 1;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+
+  .detail-hero {
+    height: 170px;
+    border-radius: 18px;
+    display: grid;
+    place-items: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .detail-hero::before {
+    content: "";
+    position: absolute;
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .5);
+  }
+  .detail-hero span {
+    position: relative;
+    font-size: 76px;
+    filter: drop-shadow(0 10px 16px rgba(0, 0, 0, .14));
+  }
+
+  .detail-info { padding: 14px 2px 6px; }
+  .row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--ink-2);
+  }
+  .pill {
+    background: #fff1ee;
+    color: var(--red);
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+
+  .countdown-row {
+    margin-top: 10px;
+    font-size: 12px;
+    color: var(--ink-2);
+    background: #fafafa;
+    border-radius: 10px;
+    padding: 9px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .countdown-row b {
+    color: var(--red);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: .5px;
+  }
+
+  .qty-head { margin: 14px 2px 8px; font-size: 13px; font-weight: 700; }
+  .qty { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .qty button {
+    padding: 11px 0;
+    border-radius: 12px;
+    background: #f5f6f9;
+    color: var(--ink-2);
+    font-weight: 600;
+    font-size: 13px;
+    border: 1.5px solid transparent;
+    transition: all .15s ease;
+  }
+  .qty button.on { background: #fff1ee; border-color: var(--red); color: var(--red); }
+
+  .cost-line {
+    display: flex;
+    justify-content: flex-end;
+    align-items: baseline;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--ink-2);
+    margin: 14px 2px 12px;
+  }
+  .cost-line b { color: var(--red); font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+  .cta {
+    width: 100%;
+    padding: 14px;
+    border-radius: 14px;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: .3px;
+    background: linear-gradient(135deg, #ff6a3d, #e8251d);
+    box-shadow: var(--shadow-btn);
+    transition: transform .12s ease;
+  }
+  .cta:active { transform: scale(.985); }
+  .cta.ghost { background: #f2f3f6; color: var(--ink-2); box-shadow: none; }
+
+  .rule-list { display: flex; flex-direction: column; gap: 12px; margin: 4px 0 18px; }
+  .rule-item { display: flex; gap: 10px; font-size: 13px; color: var(--ink-2); line-height: 1.65; }
+  .rule-no {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #fff1ee;
+    color: var(--red);
+    display: grid;
+    place-items: center;
+    font-size: 11px;
+    font-weight: 700;
+    margin-top: 1px;
+  }
+
+  .rec { display: flex; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .rec:last-child { border-bottom: none; }
+  .rec-emoji {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: #faf4ea;
+    display: grid;
+    place-items: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+  .rec-main { flex: 1; min-width: 0; }
+  .rec-name { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rec-sub { font-size: 11px; color: var(--ink-3); margin-top: 3px; }
+  .rec-sub b { color: var(--gold-deep); font-variant-numeric: tabular-nums; }
+
+  .empty { text-align: center; padding: 30px 0 26px; color: var(--ink-3); font-size: 13px; line-height: 1.9; }
+  .empty .big { font-size: 40px; display: block; margin-bottom: 8px; }
+
+  /* ================= Draw overlay ================= */
+  .draw {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background: radial-gradient(circle at 50% 30%, #3a0d0d, #12060a 70%);
+  }
+  .draw-card { width: 100%; max-width: 340px; text-align: center; color: #fff; position: relative; }
+  .draw h2 { margin: 0 0 18px; font-size: 20px; font-weight: 800; letter-spacing: 1px; }
+  .draw-num {
+    font-size: 44px;
+    font-weight: 900;
+    letter-spacing: 6px;
+    font-variant-numeric: tabular-nums;
+    color: var(--gold);
+    text-shadow: 0 0 28px rgba(255, 211, 107, .55);
+  }
+  .draw-result { animation: pop .45s cubic-bezier(.22, 1.4, .36, 1); }
+  @keyframes pop {
+    from { transform: scale(.7); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  .trophy-big { font-size: 64px; line-height: 1; margin-bottom: 10px; animation: bounce 1.4s ease infinite; }
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+  .congrats { font-size: 15px; color: #ffd9d4; margin: 0 0 6px; }
+  .congrats b { color: #fff; font-size: 18px; }
+  .win-product { margin: 0 0 16px; font-size: 14px; color: #fff; font-weight: 700; }
+  .win-number { margin: 0 0 22px; font-size: 12px; color: #b9a4a4; }
+  .win-number b {
+    color: var(--gold);
+    font-size: 15px;
+    letter-spacing: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+  .draw .cta { max-width: 240px; margin: 0 auto; }
+
+  .confetti {
+    position: fixed;
+    top: -12px;
+    width: 8px;
+    height: 12px;
+    z-index: 210;
+    pointer-events: none;
+    border-radius: 2px;
+    animation: fall linear forwards;
+  }
+  @keyframes fall {
+    to { transform: translateY(105vh) rotate(540deg); opacity: .9; }
+  }
+
+  /* ================= Toast ================= */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 96px;
+    transform: translate(-50%, 10px);
+    background: rgba(20, 20, 25, .9);
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    line-height: 1.5;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .25s ease, transform .25s ease;
+    z-index: 300;
+    max-width: 86vw;
+    text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  }
+</style>
+</head>
+<body>
+<div class="phone">
+  <header class="hero">
+    <div class="hero-deco" aria-hidden="true">
+      <span class="coin coin-a">¥</span>
+      <span class="coin coin-b">¥</span>
+      <span class="coin coin-c">¥</span>
+    </div>
+    <div class="topbar">
+      <div class="brand">
+        <span class="brand-logo">1</span>
+        <span class="brand-name">一元夺宝</span>
+      </div>
+      <div class="wallet">
+        <span class="wallet-label">余额</span>
+        <b id="balance">¥100.00</b>
+        <button class="icon-btn" id="rulesBtn" type="button" aria-label="玩法规则">?</button>
+      </div>
+    </div>
+    <div class="hero-copy">
+      <h1><span class="gold">1元</span>夺宝</h1>
+      <p>花 1 元 · 赢千元好物</p>
+    </div>
+    <div class="marquee">
+      <span aria-hidden="true">🏆</span>
+      <div class="marquee-track" id="marqueeText"></div>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs" aria-label="商品分类">
+    <button class="tab active" type="button" data-tab="all">全部</button>
+    <button class="tab" type="button" data-tab="hot">人气</button>
+    <button class="tab" type="button" data-tab="soon">即将揭晓</button>
+    <button class="tab" type="button" data-tab="new">最新</button>
+  </nav>
+
+  <main class="grid" id="grid"></main>
+
+  <section class="winners" id="winners">
+    <div class="section-head">
+      <h2>往期揭晓</h2>
+      <span class="section-sub">幸运儿名单</span>
+    </div>
+    <div class="winner-list" id="winnerList"></div>
+  </section>
+
+  <footer class="page-foot">
+    <p>本页面为前端演示 · 数据均为模拟 · 不涉及真实支付</p>
+  </footer>
+
+  <nav class="bottom-nav" aria-label="底部导航">
+    <button class="bn-item active" type="button" data-scroll="top">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-6h6v6"/></svg>
+      <span>首页</span>
+    </button>
+    <button class="bn-item" type="button" data-scroll="winners">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v4a4 4 0 0 1-8 0V4Z"/><path d="M8 5H5a3 3 0 0 0 3 3"/><path d="M16 5h3a3 3 0 0 1-3 3"/><path d="M12 12v5"/><path d="M8 21h8"/><path d="M9 21v-2a3 3 0 0 1 6 0v2"/></svg>
+      <span>揭晓</span>
+    </button>
+    <button class="bn-item" type="button" id="myBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+      <span>我的</span>
+    </button>
+  </nav>
+</div>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+</div>
+
+<div class="draw" id="draw" hidden>
+  <div class="draw-card">
+    <h2 id="drawTitle">开奖中…</h2>
+    <div class="draw-num" id="drawNum">000000</div>
+    <div class="draw-result" id="drawResult" hidden>
+      <div class="trophy-big" aria-hidden="true">🏆</div>
+      <p class="congrats">恭喜 <b id="winnerName"></b></p>
+      <p class="win-product" id="winProduct"></p>
+      <p class="win-number">幸运号码 <b id="winNumber"></b></p>
+      <button class="cta" type="button" id="drawClose">收下好运</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var pad = function (n) { return String(n).padStart(2, '0'); };
+  var $ = function (sel) { return document.querySelector(sel); };
+
+  var state = {
+    balance: 100,
+    tab: 'all',
+    records: [],
+    products: [
+      { id: 1, name: 'Apple iPhone 16 Pro 256G 原色钛金属', emoji: '📱', grad: 'linear-gradient(135deg,#fde9cf,#f2b877)', total: 8999, sold: 7821, endsIn: 8040, tag: '人气王' },
+      { id: 2, name: 'AirPods Pro 2 主动降噪无线耳机', emoji: '🎧', grad: 'linear-gradient(135deg,#e8eefc,#c3d4fa)', total: 1899, sold: 1602, endsIn: 17160, tag: '热抢' },
+      { id: 3, name: 'Nintendo Switch 2 游戏主机 港版', emoji: '🎮', grad: 'linear-gradient(135deg,#ffe0e0,#ff9c9c)', total: 2599, sold: 2107, endsIn: 4080, tag: '新品' },
+      { id: 4, name: '戴森 Supersonic 吹风机 HD15', emoji: '💨', grad: 'linear-gradient(135deg,#e7e3fb,#c9bdf5)', total: 2999, sold: 2480, endsIn: 26520 },
+      { id: 5, name: '富士 instax mini 12 拍立得相机', emoji: '📸', grad: 'linear-gradient(135deg,#fff0d6,#ffd08a)', total: 699, sold: 697, endsIn: 1560, tag: '即将揭晓' },
+      { id: 6, name: 'Apple Watch Series 10 46mm', emoji: '⌚', grad: 'linear-gradient(135deg,#e3f3f0,#b9e2da)', total: 3199, sold: 2214, endsIn: 20400 },
+      { id: 7, name: 'Keychron K8 Pro 无线机械键盘', emoji: '⌨️', grad: 'linear-gradient(135deg,#e7e9ef,#c9cedb)', total: 899, sold: 812, endsIn: 2520 },
+      { id: 8, name: '罗技 G Pro X Superlight 2 无线鼠标', emoji: '🖱️', grad: 'linear-gradient(135deg,#e9ecf5,#bfc8de)', total: 1099, sold: 1003, endsIn: 11100 }
+    ]
+  };
+
+  state.products.forEach(function (p) {
+    p.endsAt = Date.now() + p.endsIn * 1000;
+  });
+
+  var byId = function (id) { return state.products.find(function (p) { return p.id === id; }); };
+  var percent = function (p) { return Math.min(100, (p.sold / p.total) * 100); };
+  var formatMoney = function (n) { return '¥' + n.toFixed(2); };
+
+  function formatLeft(ms) {
+    var s = Math.max(0, Math.floor(ms / 1000));
+    var d = Math.floor(s / 86400);
+    var h = Math.floor((s % 86400) / 3600);
+    var m = Math.floor((s % 3600) / 60);
+    var sec = s % 60;
+    if (d > 0) return d + '天 ' + pad(h) + ':' + pad(m) + ':' + pad(sec);
+    return pad(h) + ':' + pad(m) + ':' + pad(sec);
+  }
+
+  function tick() {
+    document.querySelectorAll('[data-end]').forEach(function (el) {
+      var left = Number(el.dataset.end) - Date.now();
+      if (left <= 0) {
+        el.textContent = '已结束';
+      } else {
+        el.textContent = formatLeft(left);
+      }
+    });
+  }
+
+  /* ---------- Toast ---------- */
+  var toastTimer = null;
+  function toast(msg, duration) {
+    var el = $('#toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, duration || 2200);
+  }
+
+  /* ---------- Balance ---------- */
+  function updateBalance() {
+    $('#balance').textContent = formatMoney(state.balance);
+  }
+
+  /* ---------- Marquee ---------- */
+  var marquees = [
+    ['李***', '用 ¥188 夺得 iPhone 16 Pro'],
+    ['王***', '用 ¥26 夺得 拍立得 mini 12'],
+    ['张***', '用 ¥99 夺得 AirPods Pro 2'],
+    ['赵***', '用 ¥67 夺得 Switch 2 游戏主机'],
+    ['陈***', '用 ¥43 夺得 戴森吹风机']
+  ];
+  var marqueeIndex = 0;
+  function showMarquee(i) {
+    var m = marquees[i % marquees.length];
+    $('#marqueeText').innerHTML = '<b>' + m[0] + '</b> ' + m[1];
+  }
+  function startMarquee() {
+    showMarquee(0);
+    setInterval(function () {
+      marqueeIndex += 1;
+      var el = $('#marqueeText');
+      el.style.opacity = '0';
+      setTimeout(function () {
+        showMarquee(marqueeIndex);
+        el.style.opacity = '1';
+      }, 180);
+    }, 3200);
+  }
+
+  /* ---------- Product cards ---------- */
+  var grid = $('#grid');
+
+  function visibleProducts() {
+    var list = state.products.slice();
+    if (state.tab === 'hot') {
+      list.sort(function (a, b) { return percent(b) - percent(a); });
+    } else if (state.tab === 'soon') {
+      list.sort(function (a, b) {
+        var aDone = a.sold >= a.total ? 1 : 0;
+        var bDone = b.sold >= b.total ? 1 : 0;
+        if (aDone !== bDone) return aDone - bDone;
+        return a.endsAt - b.endsAt;
+      });
+    } else if (state.tab === 'new') {
+      list.sort(function (a, b) { return b.id - a.id; });
+    }
+    return list;
+  }
+
+  function cardHTML(p) {
+    var pct = percent(p);
+    var done = p.sold >= p.total;
+    var tag = done
+      ? '<span class="tag done">已满员</span>'
+      : (p.tag ? '<span class="tag">' + p.tag + '</span>' : '');
+    var clock = done
+      ? '<span class="clock done">🎉 已开奖</span>'
+      : '<span class="clock">⏱ <b data-end="' + p.endsAt + '">--:--:--</b></span>';
+    return '' +
+      '<article class="card">' +
+        '<div class="card-img" style="background:' + p.grad + '" data-open="' + p.id + '" role="button" tabindex="0" aria-label="查看 ' + p.name + '">' +
+          '<span class="emoji" aria-hidden="true">' + p.emoji + '</span>' +
+          tag + clock +
+        '</div>' +
+        '<div class="card-body">' +
+          '<h3 class="card-name">' + p.name + '</h3>' +
+          '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
+          '<div class="meta"><span>已参与 <b>' + p.sold + '</b>/' + p.total + '</span><span>' + Math.floor(pct) + '%</span></div>' +
+          '<div class="card-foot">' +
+            '<span class="price">¥1<small>/份</small></span>' +
+            '<button class="buy" type="button" data-open="' + p.id + '">' + (done ? '查看开奖' : '马上夺宝') + '</button>' +
+          '</div>' +
+        '</div>' +
+      '</article>';
+  }
+
+  function renderCards() {
+    grid.innerHTML = visibleProducts().map(cardHTML).join('');
+    tick();
+  }
+
+  /* ---------- Winners ---------- */
+  var winnerData = [
+    { name: '王***', emoji: '⌚', product: 'Apple Watch Series 10', number: '188623', time: '今天 10:24' },
+    { name: '李***', emoji: '📸', product: '拍立得 mini 12', number: '073416', time: '今天 09:52' },
+    { name: '张***', emoji: '🎧', product: 'AirPods Pro 2', number: '562981', time: '昨天 21:08' },
+    { name: '陈***', emoji: '⌨️', product: 'Keychron K8 Pro', number: '294107', time: '昨天 18:30' },
+    { name: '赵***', emoji: '🎮', product: 'Switch 2 游戏主机', number: '810452', time: '昨天 15:11' }
+  ];
+
+  function renderWinners() {
+    $('#winnerList').innerHTML = winnerData.map(function (w) {
+      return '' +
+        '<div class="winner-row">' +
+          '<div class="w-emoji" aria-hidden="true">' + w.emoji + '</div>' +
+          '<div class="w-main">' +
+            '<div class="w-top"><b>' + w.name + '</b> 夺得 <span class="w-product">' + w.product + '</span></div>' +
+            '<div class="w-sub">幸运号码 <b>' + w.number + '</b> · ' + w.time + '</div>' +
+          '</div>' +
+          '<span class="w-badge">已开奖</span>' +
+        '</div>';
+    }).join('');
+  }
+
+  /* ---------- Sheet helpers ---------- */
+  var overlay = $('#overlay');
+  var sheet = $('#sheet');
+
+  function openSheet(html) {
+    sheet.innerHTML = html;
+    overlay.hidden = false;
+    document.body.style.overflow = 'hidden';
+    tick();
+  }
+
+  function closeSheet() {
+    overlay.hidden = true;
+    sheet.innerHTML = '';
+    document.body.style.overflow = '';
+  }
+
+  overlay.addEventListener('click', function (e) {
+    if (e.target === overlay) closeSheet();
+  });
+
+  /* ---------- Detail / participation ---------- */
+  var detailId = null;
+  var detailQty = 1;
+
+  function setCost(qty) {
+    var p = byId(detailId);
+    var actual = p ? Math.min(qty, p.total - p.sold) : qty;
+    var costEl = $('#cost');
+    var btn = $('#confirmBtn');
+    if (costEl) costEl.textContent = formatMoney(actual);
+    if (btn) btn.textContent = '立即参与 · ' + formatMoney(actual);
+  }
+
+  function openDetail(id) {
+    var p = byId(id);
+    if (!p) return;
+
+    if (p.sold >= p.total) {
+      revealWinner(p);
+      return;
+    }
+
+    detailId = id;
+    detailQty = 1;
+    var pct = percent(p);
+    var chance = (100 / p.total).toFixed(2);
+
+    openSheet('' +
+      '<div class="sheet-head">' +
+        '<div class="sheet-title">' + p.name + '</div>' +
+        '<button class="close" type="button" data-close aria-label="关闭">×</button>' +
+      '</div>' +
+      '<div class="detail-hero" style="background:' + p.grad + '"><span aria-hidden="true">' + p.emoji + '</span></div>' +
+      '<div class="detail-info">' +
+        '<div class="row"><span>总需 ' + p.total + ' 人次 · 每份 1 元</span><span class="pill">单份中奖率 ' + chance + '%</span></div>' +
+        '<div class="bar big"><i style="width:' + pct + '%"></i></div>' +
+        '<div class="meta"><span>已参与 <b>' + p.sold + '</b> 人次</span><span>剩余 ' + (p.total - p.sold) + ' 份</span></div>' +
+        '<div class="countdown-row"><span>本期结束倒计时</span><b data-end="' + p.endsAt + '">--:--:--</b></div>' +
+      '</div>' +
+      '<div class="qty-head">选择参与份数</div>' +
+      '<div class="qty">' +
+        [1, 5, 10, 20].map(function (n) {
+          return '<button type="button" data-qty="' + n + '" class="' + (n === 1 ? 'on' : '') + '">' + n + ' 份</button>';
+        }).join('') +
+      '</div>' +
+      '<div class="cost-line">合计 <b id="cost">¥1.00</b></div>' +
+      '<button class="cta" type="button" id="confirmBtn">立即参与 · ¥1.00</button>'
+    );
+  }
+
+  sheet.addEventListener('click', function (e) {
+    var close = e.target.closest('[data-close]');
+    if (close) { closeSheet(); return; }
+
+    var qtyBtn = e.target.closest('[data-qty]');
+    if (qtyBtn) {
+      detailQty = Number(qtyBtn.dataset.qty);
+      sheet.querySelectorAll('[data-qty]').forEach(function (b) {
+        b.classList.toggle('on', b === qtyBtn);
+      });
+      setCost(detailQty);
+      return;
+    }
+
+    var confirmBtn = e.target.closest('#confirmBtn');
+    if (confirmBtn) {
+      var p = byId(detailId);
+      if (!p) return;
+      var remaining = p.total - p.sold;
+      var qty = Math.min(detailQty, remaining);
+      if (qty <= 0) { toast('本期已满员，正在开奖'); return; }
+      if (state.balance < qty) { toast('余额不足，请先充值（演示）'); return; }
+
+      state.balance -= qty;
+      p.sold += qty;
+
+      var nums = [];
+      for (var i = 0; i < qty; i++) {
+        nums.push(String(100000 + Math.floor(Math.random() * 900000)));
+      }
+      state.records.unshift({
+        id: p.id,
+        name: p.name,
+        emoji: p.emoji,
+        qty: qty,
+        nums: nums,
+        at: new Date()
+      });
+
+      updateBalance();
+      renderCards();
+      closeSheet();
+
+      var shown = nums.slice(0, 3).join('、') + (nums.length > 3 ? ' 等' : '');
+      toast('参与成功！幸运号码 ' + shown, 3200);
+
+      if (p.sold >= p.total) {
+        setTimeout(function () { revealWinner(p); }, 1400);
+      }
+      return;
+    }
+  });
+
+  grid.addEventListener('click', function (e) {
+    var target = e.target.closest('[data-open]');
+    if (target) openDetail(Number(target.dataset.open));
+  });
+
+  grid.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    var target = e.target.closest('[data-open]');
+    if (target) {
+      e.preventDefault();
+      openDetail(Number(target.dataset.open));
+    }
+  });
+
+  /* ---------- Rules ---------- */
+  function openRules() {
+    var rules = [
+      '每份参与费用 1 元，参与份数越多，获得幸运号码越多，中奖概率越高。',
+      '每期商品按标价拆分为等量人次（如 ¥8999 的商品共 8999 份），售满即自动开奖。',
+      '开奖时系统生成一个幸运号码，持有该号码的用户获得本期商品。',
+      '幸运号码由本期售出总人次与开奖时间共同计算，全程公开透明，不受人为控制。',
+      '本页面为前端演示，数据均为模拟，不涉及真实支付、真实发货与任何实际权益。'
+    ];
+    openSheet('' +
+      '<div class="sheet-head">' +
+        '<div class="sheet-title">玩法规则</div>' +
+        '<button class="close" type="button" data-close aria-label="关闭">×</button>' +
+      '</div>' +
+      '<div class="rule-list">' +
+        rules.map(function (t, i) {
+          return '<div class="rule-item"><span class="rule-no">' + (i + 1) + '</span><span>' + t + '</span></div>';
+        }).join('') +
+      '</div>' +
+      '<button class="cta" type="button" data-close>我知道了</button>'
+    );
+  }
+
+  /* ---------- My records ---------- */
+  function openMy() {
+    var body;
+    if (!state.records.length) {
+      body = '<div class="empty"><span class="big" aria-hidden="true">🎁</span>还没有参与记录<br>去看看心仪的宝贝吧</div>';
+    } else {
+      body = state.records.map(function (r) {
+        var d = r.at;
+        var time = (d.getMonth() + 1) + '/' + d.getDate() + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+        var nums = r.nums.slice(0, 3).join(' ') + (r.nums.length > 3 ? ' …' : '');
+        return '' +
+          '<div class="rec">' +
+            '<div class="rec-emoji" aria-hidden="true">' + r.emoji + '</div>' +
+            '<div class="rec-main">' +
+              '<div class="rec-name">' + r.name + '</div>' +
+              '<div class="rec-sub">' + r.qty + ' 份 · ' + time + '</div>' +
+              '<div class="rec-sub">号码 <b>' + nums + '</b></div>' +
+            '</div>' +
+          '</div>';
+      }).join('');
+    }
+    openSheet('' +
+      '<div class="sheet-head">' +
+        '<div class="sheet-title">我的夺宝</div>' +
+        '<button class="close" type="button" data-close aria-label="关闭">×</button>' +
+      '</div>' +
+      body +
+      '<div style="height:8px"></div>' +
+      '<button class="cta ghost" type="button" data-close>关闭</button>'
+    );
+  }
+
+  /* ---------- Draw ---------- */
+  var drawing = false;
+  var names = ['李***', '王***', '张***', '陈***', '赵***', '刘***', '周***', '林***'];
+
+  function confetti() {
+    var colors = ['#ffd36b', '#ff6a3d', '#ff4d6d', '#7ee787', '#6cb6ff', '#c792ea'];
+    for (var i = 0; i < 36; i++) {
+      (function (i) {
+        var s = document.createElement('span');
+        s.className = 'confetti';
+        s.style.left = (Math.random() * 100) + 'vw';
+        s.style.background = colors[i % colors.length];
+        s.style.animationDuration = (1.6 + Math.random() * 1.6) + 's';
+        s.style.animationDelay = (Math.random() * 0.4) + 's';
+        document.body.appendChild(s);
+        setTimeout(function () { s.remove(); }, 3600);
+      })(i);
+    }
+  }
+
+  function revealWinner(p) {
+    if (drawing) return;
+    drawing = true;
+
+    if (!p.winner) {
+      p.winner = {
+        name: names[Math.floor(Math.random() * names.length)],
+        number: String(100000 + Math.floor(Math.random() * 900000))
+      };
+    }
+
+    var drawEl = $('#draw');
+    var title = $('#drawTitle');
+    var num = $('#drawNum');
+    var result = $('#drawResult');
+
+    drawEl.hidden = false;
+    title.textContent = '开奖中…';
+    num.hidden = false;
+    result.hidden = true;
+    num.textContent = '000000';
+
+    var roll = setInterval(function () {
+      num.textContent = String(100000 + Math.floor(Math.random() * 900000));
+    }, 60);
+
+    setTimeout(function () {
+      clearInterval(roll);
+      num.hidden = true;
+      title.textContent = '开奖结果';
+      $('#winnerName').textContent = p.winner.name;
+      $('#winProduct').textContent = p.name;
+      $('#winNumber').textContent = p.winner.number;
+      result.hidden = false;
+      renderCards();
+      confetti();
+      drawing = false;
+    }, 1800);
+  }
+
+  $('#drawClose').addEventListener('click', function () {
+    $('#draw').hidden = true;
+    renderCards();
+  });
+
+  /* ---------- Tabs ---------- */
+  $('#tabs').addEventListener('click', function (e) {
+    var btn = e.target.closest('.tab');
+    if (!btn) return;
+    state.tab = btn.dataset.tab;
+    document.querySelectorAll('.tab').forEach(function (b) {
+      b.classList.toggle('active', b === btn);
+    });
+    renderCards();
+  });
+
+  /* ---------- Bottom nav ---------- */
+  document.querySelector('.bottom-nav').addEventListener('click', function (e) {
+    var btn = e.target.closest('.bn-item');
+    if (!btn) return;
+    if (btn.id === 'myBtn') { openMy(); return; }
+    document.querySelectorAll('.bn-item').forEach(function (b) {
+      b.classList.toggle('active', b === btn);
+    });
+    if (btn.dataset.scroll === 'top') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      var section = document.getElementById('winners');
+      if (section) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  });
+
+  /* ---------- Misc ---------- */
+  $('#rulesBtn').addEventListener('click', openRules);
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    if (!$('#draw').hidden) {
+      $('#draw').hidden = true;
+      renderCards();
+    } else if (!overlay.hidden) {
+      closeSheet();
+    }
+  });
+
+  /* ---------- Init ---------- */
+  updateBalance();
+  renderCards();
+  renderWinners();
+  startMarquee();
+  tick();
+  setInterval(tick, 1000);
+})();
+</script>
+</body>
+</html>
