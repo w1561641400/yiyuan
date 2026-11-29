@@ -1,10 +1,14 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#e8352e">
-<title>一元夺宝 · 1元赢好物</title>
+<title>Lucky Draw · Win Big for $1</title>
+<meta name="description" content="Win premium gear for $1. Demo only — simulated payments, no real charges.">
+<meta property="og:title" content="Lucky Draw · Win Big for $1">
+<meta property="og:description" content="Win premium gear for $1. Demo only — simulated payments, no real charges.">
+<meta property="og:type" content="website">
 <style>
   :root {
     --red: #e8352e;
@@ -726,6 +730,58 @@
   }
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
+  /* ================= Top-up / payment ================= */
+  .topup-btn { padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; color: #7a3d00; background: linear-gradient(135deg, #fff1c2, #ffcf5c); margin-left: 2px; white-space: nowrap; }
+  .topup-btn:active { transform: scale(.96); }
+  .demo-chip { display: inline-block; margin-left: 6px; padding: 2px 7px; border-radius: 999px; font-size: 10px; font-weight: 600; color: #b45309; background: #fff7e6; border: 1px solid #ffe4b3; }
+  .pay-label { margin: 14px 2px 8px; font-size: 13px; font-weight: 700; }
+  .pay-amounts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .pay-amounts button { padding: 12px 0; border-radius: 12px; background: #f5f6f9; color: var(--ink-2); font-weight: 700; font-size: 14px; border: 1.5px solid transparent; transition: all .15s ease; }
+  .pay-amounts button.on { background: #fff1ee; border-color: var(--red); color: var(--red); }
+  .pay-methods { display: flex; flex-direction: column; gap: 8px; }
+  .pay-methods button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border-radius: 12px; background: #f7f8fa; border: 1.5px solid transparent; text-align: left; }
+  .pay-methods button.on { background: #fff1ee; border-color: var(--red); }
+  .pm-icon { width: 30px; height: 30px; border-radius: 8px; background: #fff; display: grid; place-items: center; font-size: 16px; flex-shrink: 0; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  .pm-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .pm-main b { font-size: 13px; color: var(--ink); }
+  .pm-main small { font-size: 10.5px; color: var(--ink-3); margin-top: 1px; }
+  .pm-radio { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid #d7dbe2; background: #fff; flex-shrink: 0; }
+  .pay-methods button.on .pm-radio { border-color: var(--red); background: radial-gradient(circle, var(--red) 0 4px, #fff 5px); }
+  .card-form { margin-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field > span { font-size: 11.5px; color: var(--ink-3); font-weight: 600; }
+  .field input { height: 42px; border-radius: 10px; border: 1.5px solid var(--line); background: #f7f8fa; padding: 0 12px; font-size: 14px; color: var(--ink); outline: none; font-variant-numeric: tabular-nums; }
+  .field input:focus { border-color: var(--red); background: #fff; }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .pay-hint { margin-top: 12px; padding: 12px; border-radius: 12px; background: #f7f8fa; font-size: 12px; color: var(--ink-2); line-height: 1.6; }
+  .pay-note { margin: 12px 2px 10px; font-size: 11px; color: var(--ink-3); line-height: 1.5; }
+  .pay-error { min-height: 18px; color: var(--red); font-size: 12px; text-align: center; padding: 2px 0; }
+  .pay-success { text-align: center; padding: 26px 6px 8px; }
+  .pay-success .check { width: 64px; height: 64px; margin: 0 auto 14px; border-radius: 50%; display: grid; place-items: center; font-size: 32px; font-weight: 900; color: #fff; background: linear-gradient(135deg, #34d399, #059669); box-shadow: 0 10px 24px rgba(5,150,105,.3); animation: pop .4s cubic-bezier(.22,1.4,.36,1); }
+  .pay-success h3 { margin: 0 0 6px; font-size: 18px; }
+  .pay-success p { margin: 0 0 4px; font-size: 13px; color: var(--ink-2); }
+  .pay-success .pay-sub { color: var(--ink-3); font-size: 12px; margin-bottom: 20px; }
+  .spinner { display: inline-block; width: 15px; height: 15px; border: 2px solid rgba(255,255,255,.45); border-top-color: #fff; border-radius: 50%; vertical-align: -2px; margin-right: 6px; animation: spin .7s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ================= Account / sync ================= */
+  .account-card { background: #fafafa; border-radius: 16px; padding: 14px; }
+  .acct-balance { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+  .acct-balance span { font-size: 12px; color: var(--ink-3); }
+  .acct-balance b { font-size: 22px; color: var(--red); font-variant-numeric: tabular-nums; }
+  .sync-box { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+  .sync-label { font-size: 11px; color: var(--ink-3); flex-shrink: 0; }
+  .sync-box code { flex: 1; min-width: 0; font-size: 11px; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sync-copy { font-size: 11px; font-weight: 700; color: var(--red); background: #fff1ee; padding: 6px 10px; border-radius: 8px; }
+  .sync-tip { margin: 6px 0 0; font-size: 10.5px; color: var(--ink-3); line-height: 1.5; }
+  .sync-switch { display: flex; gap: 8px; margin-top: 10px; }
+  .sync-switch input { flex: 1; min-width: 0; height: 36px; border-radius: 9px; border: 1px solid var(--line); background: #fff; padding: 0 10px; font-size: 12px; outline: none; }
+  .sync-switch input:focus { border-color: var(--red); }
+  .sync-switch button { padding: 0 14px; border-radius: 9px; background: linear-gradient(135deg, #ff6a3d, #e8251d); color: #fff; font-size: 12px; font-weight: 700; }
+
+  @media (max-width: 400px) { .wallet-label { display: none; } }
+  @media (max-width: 380px) { .hero-copy h1 { font-size: 32px; } }
+
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   }
@@ -735,24 +791,25 @@
 <div class="phone">
   <header class="hero">
     <div class="hero-deco" aria-hidden="true">
-      <span class="coin coin-a">¥</span>
-      <span class="coin coin-b">¥</span>
-      <span class="coin coin-c">¥</span>
+      <span class="coin coin-a">$</span>
+      <span class="coin coin-b">$</span>
+      <span class="coin coin-c">$</span>
     </div>
     <div class="topbar">
       <div class="brand">
         <span class="brand-logo">1</span>
-        <span class="brand-name">一元夺宝</span>
+        <span class="brand-name">Lucky Draw</span>
       </div>
       <div class="wallet">
-        <span class="wallet-label">余额</span>
-        <b id="balance">¥100.00</b>
-        <button class="icon-btn" id="rulesBtn" type="button" aria-label="玩法规则">?</button>
+        <span class="wallet-label">Balance</span>
+        <b id="balance">$0.00</b>
+        <button class="topup-btn" id="topupBtn" type="button">Top up</button>
+        <button class="icon-btn" id="rulesBtn" type="button" aria-label="Rules">?</button>
       </div>
     </div>
     <div class="hero-copy">
-      <h1><span class="gold">1元</span>夺宝</h1>
-      <p>花 1 元 · 赢千元好物</p>
+      <h1><span class="gold">$1</span> Lucky Draw</h1>
+      <p>Win premium gear for $1</p>
     </div>
     <div class="marquee">
       <span aria-hidden="true">🏆</span>
@@ -760,39 +817,43 @@
     </div>
   </header>
 
-  <nav class="tabs" id="tabs" aria-label="商品分类">
-    <button class="tab active" type="button" data-tab="all">全部</button>
-    <button class="tab" type="button" data-tab="hot">人气</button>
-    <button class="tab" type="button" data-tab="soon">即将揭晓</button>
-    <button class="tab" type="button" data-tab="new">最新</button>
+  <nav class="tabs" id="tabs" aria-label="Categories">
+    <button class="tab active" type="button" data-tab="all">All</button>
+    <button class="tab" type="button" data-tab="hot">Popular</button>
+    <button class="tab" type="button" data-tab="soon">Ending Soon</button>
+    <button class="tab" type="button" data-tab="new">New</button>
   </nav>
 
   <main class="grid" id="grid"></main>
 
   <section class="winners" id="winners">
     <div class="section-head">
-      <h2>往期揭晓</h2>
-      <span class="section-sub">幸运儿名单</span>
+      <h2>Past Winners</h2>
+      <span class="section-sub">Demo results</span>
     </div>
     <div class="winner-list" id="winnerList"></div>
   </section>
 
   <footer class="page-foot">
-    <p>本页面为前端演示 · 数据均为模拟 · 不涉及真实支付</p>
+    <p>Demo only · Simulated payments · No real charges</p>
   </footer>
 
-  <nav class="bottom-nav" aria-label="底部导航">
+  <nav class="bottom-nav" aria-label="Navigation">
     <button class="bn-item active" type="button" data-scroll="top">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-6h6v6"/></svg>
-      <span>首页</span>
+      <span>Home</span>
     </button>
     <button class="bn-item" type="button" data-scroll="winners">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v4a4 4 0 0 1-8 0V4Z"/><path d="M8 5H5a3 3 0 0 0 3 3"/><path d="M16 5h3a3 3 0 0 1-3 3"/><path d="M12 12v5"/><path d="M8 21h8"/><path d="M9 21v-2a3 3 0 0 1 6 0v2"/></svg>
-      <span>揭晓</span>
+      <span>Winners</span>
     </button>
     <button class="bn-item" type="button" id="myBtn">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
-      <span>我的</span>
+      <span>My</span>
+    </button>
+    <button class="bn-item" type="button" id="shareBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4"/><path d="m15.4 6.5-6.8 4"/></svg>
+      <span>Share</span>
     </button>
   </nav>
 </div>
@@ -803,14 +864,14 @@
 
 <div class="draw" id="draw" hidden>
   <div class="draw-card">
-    <h2 id="drawTitle">开奖中…</h2>
+    <h2 id="drawTitle">Drawing…</h2>
     <div class="draw-num" id="drawNum">000000</div>
     <div class="draw-result" id="drawResult" hidden>
       <div class="trophy-big" aria-hidden="true">🏆</div>
-      <p class="congrats">恭喜 <b id="winnerName"></b></p>
+      <p class="congrats">Congratulations <b id="winnerName"></b></p>
       <p class="win-product" id="winProduct"></p>
-      <p class="win-number">幸运号码 <b id="winNumber"></b></p>
-      <button class="cta" type="button" id="drawClose">收下好运</button>
+      <p class="win-number">Lucky number <b id="winNumber"></b></p>
+      <button class="cta" type="button" id="drawClose">Awesome</button>
     </div>
   </div>
 </div>
@@ -823,30 +884,34 @@
 
   var pad = function (n) { return String(n).padStart(2, '0'); };
   var $ = function (sel) { return document.querySelector(sel); };
+  var API_BASE = '';
+  var ANALYTICS_ENDPOINT = '/api/track';
 
-  var state = {
-    balance: 100,
-    tab: 'all',
-    records: [],
-    products: [
-      { id: 1, name: 'Apple iPhone 16 Pro 256G 原色钛金属', emoji: '📱', grad: 'linear-gradient(135deg,#fde9cf,#f2b877)', total: 8999, sold: 7821, endsIn: 8040, tag: '人气王' },
-      { id: 2, name: 'AirPods Pro 2 主动降噪无线耳机', emoji: '🎧', grad: 'linear-gradient(135deg,#e8eefc,#c3d4fa)', total: 1899, sold: 1602, endsIn: 17160, tag: '热抢' },
-      { id: 3, name: 'Nintendo Switch 2 游戏主机 港版', emoji: '🎮', grad: 'linear-gradient(135deg,#ffe0e0,#ff9c9c)', total: 2599, sold: 2107, endsIn: 4080, tag: '新品' },
-      { id: 4, name: '戴森 Supersonic 吹风机 HD15', emoji: '💨', grad: 'linear-gradient(135deg,#e7e3fb,#c9bdf5)', total: 2999, sold: 2480, endsIn: 26520 },
-      { id: 5, name: '富士 instax mini 12 拍立得相机', emoji: '📸', grad: 'linear-gradient(135deg,#fff0d6,#ffd08a)', total: 699, sold: 697, endsIn: 1560, tag: '即将揭晓' },
-      { id: 6, name: 'Apple Watch Series 10 46mm', emoji: '⌚', grad: 'linear-gradient(135deg,#e3f3f0,#b9e2da)', total: 3199, sold: 2214, endsIn: 20400 },
-      { id: 7, name: 'Keychron K8 Pro 无线机械键盘', emoji: '⌨️', grad: 'linear-gradient(135deg,#e7e9ef,#c9cedb)', total: 899, sold: 812, endsIn: 2520 },
-      { id: 8, name: '罗技 G Pro X Superlight 2 无线鼠标', emoji: '🖱️', grad: 'linear-gradient(135deg,#e9ecf5,#bfc8de)', total: 1099, sold: 1003, endsIn: 11100 }
-    ]
-  };
+  function newId() {
+    return 'u_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+  }
+  var USER_ID = localStorage.getItem('lucky_uid');
+  if (!USER_ID) {
+    USER_ID = newId();
+    localStorage.setItem('lucky_uid', USER_ID);
+  }
 
-  state.products.forEach(function (p) {
-    p.endsAt = Date.now() + p.endsIn * 1000;
-  });
+  var FALLBACK_PRODUCTS = [
+    { id: 1, name: 'iPhone 16 Pro 256GB Natural Titanium', emoji: '📱', grad: 'linear-gradient(135deg,#fde9cf,#f2b877)', total: 999, sold: 812, endsAt: Date.now() + 8040000, tag: 'Hot' },
+    { id: 2, name: 'AirPods Pro 2 Wireless Earbuds', emoji: '🎧', grad: 'linear-gradient(135deg,#e8eefc,#c3d4fa)', total: 249, sold: 203, endsAt: Date.now() + 17160000, tag: 'Trending' },
+    { id: 3, name: 'Nintendo Switch 2 Console', emoji: '🎮', grad: 'linear-gradient(135deg,#ffe0e0,#ff9c9c)', total: 449, sold: 361, endsAt: Date.now() + 4080000, tag: 'New' },
+    { id: 4, name: 'Dyson Supersonic Hair Dryer HD15', emoji: '💨', grad: 'linear-gradient(135deg,#e7e3fb,#c9bdf5)', total: 429, sold: 350, endsAt: Date.now() + 26520000 },
+    { id: 5, name: 'Fujifilm instax mini 12 Camera', emoji: '📸', grad: 'linear-gradient(135deg,#fff0d6,#ffd08a)', total: 79, sold: 77, endsAt: Date.now() + 1560000, tag: 'Ending Soon' },
+    { id: 6, name: 'Apple Watch Series 10 46mm', emoji: '⌚', grad: 'linear-gradient(135deg,#e3f3f0,#b9e2da)', total: 399, sold: 301, endsAt: Date.now() + 20400000 },
+    { id: 7, name: 'Keychron K8 Pro Mechanical Keyboard', emoji: '⌨️', grad: 'linear-gradient(135deg,#e7e9ef,#c9cedb)', total: 99, sold: 88, endsAt: Date.now() + 2520000 },
+    { id: 8, name: 'Logitech G Pro X Superlight 2 Mouse', emoji: '🖱️', grad: 'linear-gradient(135deg,#e9ecf5,#bfc8de)', total: 159, sold: 142, endsAt: Date.now() + 11100000 }
+  ];
+
+  var state = { balance: 0, tab: 'all', history: [], products: FALLBACK_PRODUCTS.slice() };
 
   var byId = function (id) { return state.products.find(function (p) { return p.id === id; }); };
   var percent = function (p) { return Math.min(100, (p.sold / p.total) * 100); };
-  var formatMoney = function (n) { return '¥' + n.toFixed(2); };
+  var money = function (n) { return '$' + Number(n).toFixed(2); };
 
   function formatLeft(ms) {
     var s = Math.max(0, Math.floor(ms / 1000));
@@ -854,43 +919,175 @@
     var h = Math.floor((s % 86400) / 3600);
     var m = Math.floor((s % 3600) / 60);
     var sec = s % 60;
-    if (d > 0) return d + '天 ' + pad(h) + ':' + pad(m) + ':' + pad(sec);
-    return pad(h) + ':' + pad(m) + ':' + pad(sec);
+    return d > 0 ? d + 'd ' + pad(h) + ':' + pad(m) + ':' + pad(sec) : pad(h) + ':' + pad(m) + ':' + pad(sec);
   }
 
   function tick() {
     document.querySelectorAll('[data-end]').forEach(function (el) {
       var left = Number(el.dataset.end) - Date.now();
-      if (left <= 0) {
-        el.textContent = '已结束';
-      } else {
-        el.textContent = formatLeft(left);
-      }
+      el.textContent = left <= 0 ? 'Ended' : formatLeft(left);
     });
   }
 
-  /* ---------- Toast ---------- */
   var toastTimer = null;
   function toast(msg, duration) {
     var el = $('#toast');
     el.textContent = msg;
     el.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { el.classList.remove('show'); }, duration || 2200);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, duration || 2400);
   }
 
-  /* ---------- Balance ---------- */
-  function updateBalance() {
-    $('#balance').textContent = formatMoney(state.balance);
+  function updateBalance() { $('#balance').textContent = money(state.balance); }
+
+  var overlay = $('#overlay');
+  var sheet = $('#sheet');
+
+  function openSheet(html) {
+    sheet.innerHTML = html;
+    overlay.hidden = false;
+    document.body.style.overflow = 'hidden';
+    tick();
+  }
+  function closeSheet() {
+    overlay.hidden = true;
+    sheet.innerHTML = '';
+    document.body.style.overflow = '';
+  }
+  overlay.addEventListener('click', function (e) { if (e.target === overlay) closeSheet(); });
+
+  function api(pathname, options) {
+    return fetch(API_BASE + pathname, options || {}).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (data) {
+        if (!r.ok || !data.ok) throw new Error((data && data.error) || 'Request failed');
+        return data;
+      });
+    });
   }
 
-  /* ---------- Marquee ---------- */
+  function track(event, props) {
+    var payload = { event: event, props: props || {}, ts: Date.now(), page: location.pathname };
+    try { console.log('[track]', event, payload); } catch (e) {}
+    if (!ANALYTICS_ENDPOINT) return;
+    try {
+      var body = JSON.stringify(payload);
+      if (navigator.sendBeacon) navigator.sendBeacon(ANALYTICS_ENDPOINT, new Blob([body], { type: 'application/json' }));
+      else fetch(ANALYTICS_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body, keepalive: true });
+    } catch (e) {}
+  }
+
+  function loadProducts() {
+    return api('/api/products').then(function (data) {
+      if (data.products && data.products.length) state.products = data.products;
+      renderCards();
+    }).catch(function () { renderCards(); });
+  }
+
+  function loadMe() {
+    return api('/api/me?userId=' + encodeURIComponent(USER_ID)).then(function (data) {
+      state.balance = Number(data.balance) || 0;
+      state.history = data.history || [];
+      updateBalance();
+    }).catch(function () {});
+  }
+
+  function connectStream() {
+    if (!window.EventSource) return;
+    var es = new EventSource(API_BASE + '/api/stream?userId=' + encodeURIComponent(USER_ID));
+    es.addEventListener('update', function (e) {
+      var d = JSON.parse(e.data);
+      var p = byId(d.id);
+      if (!p) return;
+      p.sold = d.sold;
+      if (d.winner) p.winner = d.winner;
+      renderCards();
+    });
+    es.addEventListener('draw', function (e) {
+      var d = JSON.parse(e.data);
+      var p = byId(d.id);
+      if (!p) return;
+      p.sold = d.sold;
+      p.winner = d.winner;
+      renderCards();
+      revealWinner(p);
+    });
+    es.addEventListener('me', function (e) {
+      var d = JSON.parse(e.data);
+      if (d.userId !== USER_ID) return;
+      state.balance = d.balance;
+      state.history = d.history || [];
+      updateBalance();
+    });
+  }
+
+  /* ---------- Cards ---------- */
+  var grid = $('#grid');
+
+  function visibleProducts() {
+    var list = state.products.slice();
+    if (state.tab === 'hot') list.sort(function (a, b) { return percent(b) - percent(a); });
+    else if (state.tab === 'soon') list.sort(function (a, b) {
+      var ad = a.sold >= a.total ? 1 : 0, bd = b.sold >= b.total ? 1 : 0;
+      if (ad !== bd) return ad - bd;
+      return a.endsAt - b.endsAt;
+    });
+    else if (state.tab === 'new') list.sort(function (a, b) { return b.id - a.id; });
+    return list;
+  }
+
+  function cardHTML(p) {
+    var pct = percent(p);
+    var done = p.sold >= p.total;
+    var tag = done ? '<span class="tag done">Sold out</span>' : (p.tag ? '<span class="tag">' + p.tag + '</span>' : '');
+    var clock = done ? '<span class="clock done">🎉 Drawn</span>' : '<span class="clock">⏱ <b data-end="' + p.endsAt + '">--:--:--</b></span>';
+    return '<article class="card">' +
+      '<div class="card-img" style="background:' + p.grad + '" data-open="' + p.id + '" role="button" tabindex="0" aria-label="View ' + p.name + '">' +
+        '<span class="emoji" aria-hidden="true">' + p.emoji + '</span>' + tag + clock +
+      '</div>' +
+      '<div class="card-body">' +
+        '<h3 class="card-name">' + p.name + '</h3>' +
+        '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
+        '<div class="meta"><span><b>' + p.sold + '</b>/' + p.total + ' entries</span><span>' + Math.floor(pct) + '%</span></div>' +
+        '<div class="card-foot">' +
+          '<span class="price">$1<small>/share</small></span>' +
+          '<button class="buy" type="button" data-open="' + p.id + '">' + (done ? 'View result' : 'Join now') + '</button>' +
+        '</div>' +
+      '</div>' +
+    '</article>';
+  }
+
+  function renderCards() {
+    grid.innerHTML = visibleProducts().map(cardHTML).join('');
+    tick();
+  }
+
+  /* ---------- Winners ---------- */
+  var winnerData = [
+    { name: 'Alex***', emoji: '⌚', product: 'Apple Watch Series 10', number: '188623', time: 'Today 10:24' },
+    { name: 'Jordan***', emoji: '📸', product: 'instax mini 12', number: '073416', time: 'Today 09:52' },
+    { name: 'Taylor***', emoji: '🎧', product: 'AirPods Pro 2', number: '562981', time: 'Yesterday 21:08' },
+    { name: 'Morgan***', emoji: '⌨️', product: 'Keychron K8 Pro', number: '294107', time: 'Yesterday 18:30' },
+    { name: 'Casey***', emoji: '🎮', product: 'Nintendo Switch 2', number: '810452', time: 'Yesterday 15:11' }
+  ];
+
+  function renderWinners() {
+    $('#winnerList').innerHTML = winnerData.map(function (w) {
+      return '<div class="winner-row">' +
+        '<div class="w-emoji" aria-hidden="true">' + w.emoji + '</div>' +
+        '<div class="w-main">' +
+          '<div class="w-top"><b>' + w.name + '</b> won <span class="w-product">' + w.product + '</span></div>' +
+          '<div class="w-sub">Lucky #<b>' + w.number + '</b> · ' + w.time + '</div>' +
+        '</div>' +
+        '<span class="w-badge">Drawn</span>' +
+      '</div>';
+    }).join('');
+  }
+
   var marquees = [
-    ['李***', '用 ¥188 夺得 iPhone 16 Pro'],
-    ['王***', '用 ¥26 夺得 拍立得 mini 12'],
-    ['张***', '用 ¥99 夺得 AirPods Pro 2'],
-    ['赵***', '用 ¥67 夺得 Switch 2 游戏主机'],
-    ['陈***', '用 ¥43 夺得 戴森吹风机']
+    ['Alex***', 'won iPhone 16 Pro with $188'],
+    ['Jordan***', 'won instax mini 12 with $26'],
+    ['Taylor***', 'won AirPods Pro 2 with $99'],
+    ['Morgan***', 'won Switch 2 with $67']
   ];
   var marqueeIndex = 0;
   function showMarquee(i) {
@@ -903,110 +1100,11 @@
       marqueeIndex += 1;
       var el = $('#marqueeText');
       el.style.opacity = '0';
-      setTimeout(function () {
-        showMarquee(marqueeIndex);
-        el.style.opacity = '1';
-      }, 180);
+      setTimeout(function () { showMarquee(marqueeIndex); el.style.opacity = '1'; }, 180);
     }, 3200);
   }
 
-  /* ---------- Product cards ---------- */
-  var grid = $('#grid');
-
-  function visibleProducts() {
-    var list = state.products.slice();
-    if (state.tab === 'hot') {
-      list.sort(function (a, b) { return percent(b) - percent(a); });
-    } else if (state.tab === 'soon') {
-      list.sort(function (a, b) {
-        var aDone = a.sold >= a.total ? 1 : 0;
-        var bDone = b.sold >= b.total ? 1 : 0;
-        if (aDone !== bDone) return aDone - bDone;
-        return a.endsAt - b.endsAt;
-      });
-    } else if (state.tab === 'new') {
-      list.sort(function (a, b) { return b.id - a.id; });
-    }
-    return list;
-  }
-
-  function cardHTML(p) {
-    var pct = percent(p);
-    var done = p.sold >= p.total;
-    var tag = done
-      ? '<span class="tag done">已满员</span>'
-      : (p.tag ? '<span class="tag">' + p.tag + '</span>' : '');
-    var clock = done
-      ? '<span class="clock done">🎉 已开奖</span>'
-      : '<span class="clock">⏱ <b data-end="' + p.endsAt + '">--:--:--</b></span>';
-    return '' +
-      '<article class="card">' +
-        '<div class="card-img" style="background:' + p.grad + '" data-open="' + p.id + '" role="button" tabindex="0" aria-label="查看 ' + p.name + '">' +
-          '<span class="emoji" aria-hidden="true">' + p.emoji + '</span>' +
-          tag + clock +
-        '</div>' +
-        '<div class="card-body">' +
-          '<h3 class="card-name">' + p.name + '</h3>' +
-          '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
-          '<div class="meta"><span>已参与 <b>' + p.sold + '</b>/' + p.total + '</span><span>' + Math.floor(pct) + '%</span></div>' +
-          '<div class="card-foot">' +
-            '<span class="price">¥1<small>/份</small></span>' +
-            '<button class="buy" type="button" data-open="' + p.id + '">' + (done ? '查看开奖' : '马上夺宝') + '</button>' +
-          '</div>' +
-        '</div>' +
-      '</article>';
-  }
-
-  function renderCards() {
-    grid.innerHTML = visibleProducts().map(cardHTML).join('');
-    tick();
-  }
-
-  /* ---------- Winners ---------- */
-  var winnerData = [
-    { name: '王***', emoji: '⌚', product: 'Apple Watch Series 10', number: '188623', time: '今天 10:24' },
-    { name: '李***', emoji: '📸', product: '拍立得 mini 12', number: '073416', time: '今天 09:52' },
-    { name: '张***', emoji: '🎧', product: 'AirPods Pro 2', number: '562981', time: '昨天 21:08' },
-    { name: '陈***', emoji: '⌨️', product: 'Keychron K8 Pro', number: '294107', time: '昨天 18:30' },
-    { name: '赵***', emoji: '🎮', product: 'Switch 2 游戏主机', number: '810452', time: '昨天 15:11' }
-  ];
-
-  function renderWinners() {
-    $('#winnerList').innerHTML = winnerData.map(function (w) {
-      return '' +
-        '<div class="winner-row">' +
-          '<div class="w-emoji" aria-hidden="true">' + w.emoji + '</div>' +
-          '<div class="w-main">' +
-            '<div class="w-top"><b>' + w.name + '</b> 夺得 <span class="w-product">' + w.product + '</span></div>' +
-            '<div class="w-sub">幸运号码 <b>' + w.number + '</b> · ' + w.time + '</div>' +
-          '</div>' +
-          '<span class="w-badge">已开奖</span>' +
-        '</div>';
-    }).join('');
-  }
-
-  /* ---------- Sheet helpers ---------- */
-  var overlay = $('#overlay');
-  var sheet = $('#sheet');
-
-  function openSheet(html) {
-    sheet.innerHTML = html;
-    overlay.hidden = false;
-    document.body.style.overflow = 'hidden';
-    tick();
-  }
-
-  function closeSheet() {
-    overlay.hidden = true;
-    sheet.innerHTML = '';
-    document.body.style.overflow = '';
-  }
-
-  overlay.addEventListener('click', function (e) {
-    if (e.target === overlay) closeSheet();
-  });
-
-  /* ---------- Detail / participation ---------- */
+  /* ---------- Detail / join ---------- */
   var detailId = null;
   var detailQty = 1;
 
@@ -1015,172 +1113,297 @@
     var actual = p ? Math.min(qty, p.total - p.sold) : qty;
     var costEl = $('#cost');
     var btn = $('#confirmBtn');
-    if (costEl) costEl.textContent = formatMoney(actual);
-    if (btn) btn.textContent = '立即参与 · ' + formatMoney(actual);
+    if (costEl) costEl.textContent = money(actual);
+    if (btn) btn.textContent = 'Join now · ' + money(actual);
   }
 
   function openDetail(id) {
     var p = byId(id);
     if (!p) return;
-
-    if (p.sold >= p.total) {
-      revealWinner(p);
-      return;
-    }
+    track('view_product', { id: p.id });
+    if (p.sold >= p.total) { revealWinner(p); return; }
 
     detailId = id;
     detailQty = 1;
     var pct = percent(p);
-    var chance = (100 / p.total).toFixed(2);
-
     openSheet('' +
       '<div class="sheet-head">' +
         '<div class="sheet-title">' + p.name + '</div>' +
-        '<button class="close" type="button" data-close aria-label="关闭">×</button>' +
+        '<button class="close" type="button" data-close aria-label="Close">×</button>' +
       '</div>' +
       '<div class="detail-hero" style="background:' + p.grad + '"><span aria-hidden="true">' + p.emoji + '</span></div>' +
       '<div class="detail-info">' +
-        '<div class="row"><span>总需 ' + p.total + ' 人次 · 每份 1 元</span><span class="pill">单份中奖率 ' + chance + '%</span></div>' +
+        '<div class="row"><span>' + p.total + ' entries in total · $1 each</span><span class="pill">1 in ' + p.total + ' per share</span></div>' +
         '<div class="bar big"><i style="width:' + pct + '%"></i></div>' +
-        '<div class="meta"><span>已参与 <b>' + p.sold + '</b> 人次</span><span>剩余 ' + (p.total - p.sold) + ' 份</span></div>' +
-        '<div class="countdown-row"><span>本期结束倒计时</span><b data-end="' + p.endsAt + '">--:--:--</b></div>' +
+        '<div class="meta"><span><b>' + p.sold + '</b> joined</span><span>' + (p.total - p.sold) + ' left</span></div>' +
+        '<div class="countdown-row"><span>Ends in</span><b data-end="' + p.endsAt + '">--:--:--</b></div>' +
       '</div>' +
-      '<div class="qty-head">选择参与份数</div>' +
-      '<div class="qty">' +
-        [1, 5, 10, 20].map(function (n) {
-          return '<button type="button" data-qty="' + n + '" class="' + (n === 1 ? 'on' : '') + '">' + n + ' 份</button>';
-        }).join('') +
-      '</div>' +
-      '<div class="cost-line">合计 <b id="cost">¥1.00</b></div>' +
-      '<button class="cta" type="button" id="confirmBtn">立即参与 · ¥1.00</button>'
+      '<div class="qty-head">Choose shares</div>' +
+      '<div class="qty">' + [1, 5, 10, 20].map(function (n) {
+        return '<button type="button" data-qty="' + n + '" class="' + (n === 1 ? 'on' : '') + '">' + n + '</button>';
+      }).join('') + '</div>' +
+      '<div class="cost-line">Total <b id="cost">$1.00</b></div>' +
+      '<button class="cta" type="button" id="confirmBtn">Join now · $1.00</button>'
     );
   }
 
-  sheet.addEventListener('click', function (e) {
-    var close = e.target.closest('[data-close]');
-    if (close) { closeSheet(); return; }
+  function joinNow() {
+    var p = byId(detailId);
+    if (!p) return;
+    var remaining = p.total - p.sold;
+    var qty = Math.min(detailQty, remaining);
+    if (qty <= 0) { toast('This round is sold out'); return; }
+    var btn = $('#confirmBtn');
+    if (btn) { btn.disabled = true; btn.textContent = 'Processing…'; }
 
-    var qtyBtn = e.target.closest('[data-qty]');
-    if (qtyBtn) {
-      detailQty = Number(qtyBtn.dataset.qty);
-      sheet.querySelectorAll('[data-qty]').forEach(function (b) {
-        b.classList.toggle('on', b === qtyBtn);
-      });
-      setCost(detailQty);
-      return;
-    }
-
-    var confirmBtn = e.target.closest('#confirmBtn');
-    if (confirmBtn) {
-      var p = byId(detailId);
-      if (!p) return;
-      var remaining = p.total - p.sold;
-      var qty = Math.min(detailQty, remaining);
-      if (qty <= 0) { toast('本期已满员，正在开奖'); return; }
-      if (state.balance < qty) { toast('余额不足，请先充值（演示）'); return; }
-
-      state.balance -= qty;
-      p.sold += qty;
-
-      var nums = [];
-      for (var i = 0; i < qty; i++) {
-        nums.push(String(100000 + Math.floor(Math.random() * 900000)));
-      }
-      state.records.unshift({
-        id: p.id,
-        name: p.name,
-        emoji: p.emoji,
-        qty: qty,
-        nums: nums,
-        at: new Date()
-      });
-
+    track('participate', { id: p.id, qty: qty });
+    api('/api/participate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ userId: USER_ID, productId: p.id, qty: qty })
+    }).then(function (data) {
+      state.balance = data.balance;
+      state.history = data.history || state.history;
+      p.sold = data.sold;
+      if (data.winner) p.winner = data.winner;
       updateBalance();
       renderCards();
       closeSheet();
+      var nums = data.numbers || [];
+      toast('You are in! Lucky numbers: ' + nums.slice(0, 3).join(', ') + (nums.length > 3 ? '…' : ''), 3200);
+      if (data.winner) setTimeout(function () { revealWinner(p); }, 800);
+    }).catch(function (err) {
+      toast(err.message || 'Something went wrong');
+      if (btn) { btn.disabled = false; btn.textContent = 'Join now · ' + money(qty); }
+    });
+  }
 
-      var shown = nums.slice(0, 3).join('、') + (nums.length > 3 ? ' 等' : '');
-      toast('参与成功！幸运号码 ' + shown, 3200);
+  /* ---------- Top-up (simulated) ---------- */
+  var PAY_AMOUNTS = [5, 10, 25, 50, 100, 250];
+  var PAY_METHODS = [
+    { id: 'card', name: 'Credit / Debit Card', desc: 'Visa · Mastercard · Amex', icon: '💳' },
+    { id: 'paypal', name: 'PayPal', desc: 'Simulated redirect', icon: '🅿️' },
+    { id: 'apple', name: 'Apple Pay', desc: 'Simulated', icon: '🍎' },
+    { id: 'google', name: 'Google Pay', desc: 'Simulated', icon: 'G' }
+  ];
+  var payAmount = 25;
+  var payMethod = 'card';
 
-      if (p.sold >= p.total) {
-        setTimeout(function () { revealWinner(p); }, 1400);
-      }
-      return;
+  function methodName(id) {
+    for (var i = 0; i < PAY_METHODS.length; i++) if (PAY_METHODS[i].id === id) return PAY_METHODS[i].name;
+    return id;
+  }
+
+  function cardFormHTML() {
+    return '<div class="card-form">' +
+      '<label class="field"><span>Card number</span><input id="cardNumber" inputmode="numeric" autocomplete="off" placeholder="4242 4242 4242 4242" maxlength="23"></label>' +
+      '<div class="field-row">' +
+        '<label class="field"><span>Expiry</span><input id="cardExp" inputmode="numeric" placeholder="MM/YY" maxlength="5"></label>' +
+        '<label class="field"><span>CVC</span><input id="cardCvc" inputmode="numeric" placeholder="123" maxlength="4"></label>' +
+      '</div>' +
+      '<label class="field"><span>Name on card</span><input id="cardName" autocomplete="off" placeholder="Full name"></label>' +
+    '</div>';
+  }
+
+  function renderTopup() {
+    openSheet('' +
+      '<div class="sheet-head">' +
+        '<div class="sheet-title">Add balance<span class="demo-chip">Simulated</span></div>' +
+        '<button class="close" type="button" data-close aria-label="Close">×</button>' +
+      '</div>' +
+      '<div class="pay-label">Choose amount</div>' +
+      '<div class="pay-amounts">' + PAY_AMOUNTS.map(function (a) {
+        return '<button type="button" data-amount="' + a + '" class="' + (a === payAmount ? 'on' : '') + '">' + money(a) + '</button>';
+      }).join('') + '</div>' +
+      '<div class="pay-label">Payment method</div>' +
+      '<div class="pay-methods">' + PAY_METHODS.map(function (m) {
+        return '<button type="button" data-method="' + m.id + '" class="' + (m.id === payMethod ? 'on' : '') + '">' +
+          '<span class="pm-icon">' + m.icon + '</span>' +
+          '<span class="pm-main"><b>' + m.name + '</b><small>' + m.desc + '</small></span>' +
+          '<span class="pm-radio"></span>' +
+        '</button>';
+      }).join('') + '</div>' +
+      (payMethod === 'card' ? cardFormHTML() : '<div class="pay-hint">You will be redirected to ' + methodName(payMethod) + ' in a real checkout. This is simulated — no charge.</div>') +
+      '<div class="pay-note">🔒 Simulated checkout: card details stay in this page, are never uploaded, and no real charge is made.</div>' +
+      '<div class="pay-error" id="payError"></div>' +
+      '<button class="cta" type="button" id="payBtn">Simulate payment ' + money(payAmount) + '</button>'
+    );
+  }
+
+  function luhn(num) {
+    var s = 0, alt = false;
+    for (var i = num.length - 1; i >= 0; i--) {
+      var d = parseInt(num.charAt(i), 10);
+      if (alt) { d *= 2; if (d > 9) d -= 9; }
+      s += d;
+      alt = !alt;
     }
-  });
+    return num.length >= 13 && s % 10 === 0;
+  }
 
-  grid.addEventListener('click', function (e) {
-    var target = e.target.closest('[data-open]');
-    if (target) openDetail(Number(target.dataset.open));
-  });
+  function validExp(v) {
+    var m = /^(\d{2})\/?(\d{2})$/.exec(v.replace(/\s/g, ''));
+    if (!m) return false;
+    var mm = Number(m[1]), yy = Number(m[2]);
+    if (mm < 1 || mm > 12) return false;
+    return new Date(2000 + yy, mm, 1) > new Date();
+  }
 
-  grid.addEventListener('keydown', function (e) {
-    if (e.key !== 'Enter' && e.key !== ' ') return;
-    var target = e.target.closest('[data-open]');
-    if (target) {
-      e.preventDefault();
-      openDetail(Number(target.dataset.open));
+  function payError(msg) {
+    var el = document.getElementById('payError');
+    if (el) el.textContent = msg || '';
+  }
+
+  function simulatePay() {
+    var btn = document.getElementById('payBtn');
+    if (!btn || btn.disabled) return;
+
+    if (payMethod === 'card') {
+      var num = (document.getElementById('cardNumber') || {}).value || '';
+      var exp = (document.getElementById('cardExp') || {}).value || '';
+      var cvc = (document.getElementById('cardCvc') || {}).value || '';
+      var name = (document.getElementById('cardName') || {}).value || '';
+      var digits = num.replace(/\s/g, '');
+      if (!/^\d{13,19}$/.test(digits) || !luhn(digits)) { payError('Enter a valid card number'); return; }
+      if (!validExp(exp)) { payError('Enter a valid expiry (MM/YY)'); return; }
+      if (!/^\d{3,4}$/.test(cvc)) { payError('Enter a 3–4 digit CVC'); return; }
+      if (!name.trim()) { payError('Enter the name on the card'); return; }
     }
-  });
+
+    payError('');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>Processing…';
+
+    setTimeout(function () {
+      api('/api/topup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId: USER_ID, amount: payAmount, method: payMethod })
+      }).then(function (data) {
+        state.balance = data.balance;
+        state.history = data.history || state.history;
+        updateBalance();
+        track('topup', { amount: payAmount, method: payMethod });
+        sheet.innerHTML = '<div class="pay-success">' +
+          '<div class="check">✓</div>' +
+          '<h3>Payment successful</h3>' +
+          '<p>Added ' + money(payAmount) + '</p>' +
+          '<p class="pay-sub">Balance ' + money(state.balance) + ' · Simulated transaction</p>' +
+          '<button class="cta" type="button" data-close>Done</button>' +
+        '</div>';
+      }).catch(function (err) {
+        btn.disabled = false;
+        btn.textContent = 'Simulate payment ' + money(payAmount);
+        payError(err.message || 'Top-up failed. Is the server running?');
+      });
+    }, 900);
+  }
+
+  /* ---------- My account / sync ---------- */
+  function fmtTime(iso) {
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+
+  function historyRow(h) {
+    if (h.type === 'topup') {
+      return '<div class="rec"><div class="rec-emoji">💳</div><div class="rec-main">' +
+        '<div class="rec-name">Balance top-up</div>' +
+        '<div class="rec-sub">+' + money(h.amount) + ' · ' + (h.method || 'card') + ' · ' + fmtTime(h.at) + '</div>' +
+      '</div></div>';
+    }
+    var nums = (h.nums || []).slice(0, 3).join(', ');
+    return '<div class="rec"><div class="rec-emoji">' + (h.emoji || '🎁') + '</div><div class="rec-main">' +
+      '<div class="rec-name">' + h.name + '</div>' +
+      '<div class="rec-sub">' + h.qty + ' shares · ' + fmtTime(h.at) + '</div>' +
+      '<div class="rec-sub">#' + nums + (h.nums && h.nums.length > 3 ? ' …' : '') + '</div>' +
+    '</div></div>';
+  }
+
+  function openMy() {
+    var rows = state.history.length ? state.history.map(historyRow).join('') : '<div class="empty"><span class="big">🎁</span>No activity yet</div>';
+    openSheet('' +
+      '<div class="sheet-head">' +
+        '<div class="sheet-title">My Account</div>' +
+        '<button class="close" type="button" data-close aria-label="Close">×</button>' +
+      '</div>' +
+      '<div class="account-card">' +
+        '<div class="acct-balance"><span>Balance</span><b>' + money(state.balance) + '</b></div>' +
+        '<div class="sync-box"><span class="sync-label">Sync ID</span><code>' + USER_ID + '</code><button class="sync-copy" type="button" id="copySync">Copy</button></div>' +
+        '<p class="sync-tip">Use this Sync ID on another device to share the same balance and history.</p>' +
+        '<div class="sync-switch"><input id="syncInput" placeholder="Paste a Sync ID"><button type="button" id="applySync">Use</button></div>' +
+      '</div>' +
+      '<div class="pay-label">History</div>' + rows +
+      '<div style="height:8px"></div>' +
+      '<button class="cta ghost" type="button" data-close>Close</button>'
+    );
+  }
+
+  function copyText(text, msg) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { toast(msg || 'Copied'); }, function () { legacyCopy(text, msg); });
+    } else {
+      legacyCopy(text, msg);
+    }
+  }
+  function legacyCopy(text, msg) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.top = '-1000px';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+    toast(ok ? (msg || 'Copied') : 'Copy failed');
+  }
+  function applySync() {
+    var el = document.getElementById('syncInput');
+    var v = el ? el.value.trim() : '';
+    if (!/^[A-Za-z0-9_-]{4,64}$/.test(v)) { toast('Invalid Sync ID'); return; }
+    localStorage.setItem('lucky_uid', v);
+    toast('Sync ID applied — reloading');
+    setTimeout(function () { location.reload(); }, 600);
+  }
 
   /* ---------- Rules ---------- */
   function openRules() {
     var rules = [
-      '每份参与费用 1 元，参与份数越多，获得幸运号码越多，中奖概率越高。',
-      '每期商品按标价拆分为等量人次（如 ¥8999 的商品共 8999 份），售满即自动开奖。',
-      '开奖时系统生成一个幸运号码，持有该号码的用户获得本期商品。',
-      '幸运号码由本期售出总人次与开奖时间共同计算，全程公开透明，不受人为控制。',
-      '本页面为前端演示，数据均为模拟，不涉及真实支付、真实发货与任何实际权益。'
+      'Each share costs $1. The more shares you take, the more lucky numbers you hold and the higher your chance to win.',
+      'Every item is split into shares equal to its price in dollars (a $999 item has 999 shares). The draw runs automatically when all shares are taken.',
+      'A lucky number is generated from the sold shares; the holder of that number wins the item.',
+      'This is a demo. Top-ups, payments and entries are simulated — no real charges, no real prizes and no cash value.',
+      'Demo balances cannot be withdrawn, transferred or exchanged for money.'
     ];
     openSheet('' +
       '<div class="sheet-head">' +
-        '<div class="sheet-title">玩法规则</div>' +
-        '<button class="close" type="button" data-close aria-label="关闭">×</button>' +
+        '<div class="sheet-title">How it works</div>' +
+        '<button class="close" type="button" data-close aria-label="Close">×</button>' +
       '</div>' +
-      '<div class="rule-list">' +
-        rules.map(function (t, i) {
-          return '<div class="rule-item"><span class="rule-no">' + (i + 1) + '</span><span>' + t + '</span></div>';
-        }).join('') +
-      '</div>' +
-      '<button class="cta" type="button" data-close>我知道了</button>'
+      '<div class="rule-list">' + rules.map(function (t, i) {
+        return '<div class="rule-item"><span class="rule-no">' + (i + 1) + '</span><span>' + t + '</span></div>';
+      }).join('') + '</div>' +
+      '<button class="cta" type="button" data-close>Got it</button>'
     );
   }
 
-  /* ---------- My records ---------- */
-  function openMy() {
-    var body;
-    if (!state.records.length) {
-      body = '<div class="empty"><span class="big" aria-hidden="true">🎁</span>还没有参与记录<br>去看看心仪的宝贝吧</div>';
-    } else {
-      body = state.records.map(function (r) {
-        var d = r.at;
-        var time = (d.getMonth() + 1) + '/' + d.getDate() + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
-        var nums = r.nums.slice(0, 3).join(' ') + (r.nums.length > 3 ? ' …' : '');
-        return '' +
-          '<div class="rec">' +
-            '<div class="rec-emoji" aria-hidden="true">' + r.emoji + '</div>' +
-            '<div class="rec-main">' +
-              '<div class="rec-name">' + r.name + '</div>' +
-              '<div class="rec-sub">' + r.qty + ' 份 · ' + time + '</div>' +
-              '<div class="rec-sub">号码 <b>' + nums + '</b></div>' +
-            '</div>' +
-          '</div>';
-      }).join('');
+  /* ---------- Share ---------- */
+  function sharePage() {
+    var url = location.href;
+    var native = !!navigator.share;
+    track('share', { method: native ? 'native' : 'clipboard' });
+    if (native) {
+      navigator.share({ title: 'Lucky Draw · Win Big for $1', text: 'Win premium gear for $1 (demo)', url: url }).catch(function () {});
+      return;
     }
-    openSheet('' +
-      '<div class="sheet-head">' +
-        '<div class="sheet-title">我的夺宝</div>' +
-        '<button class="close" type="button" data-close aria-label="关闭">×</button>' +
-      '</div>' +
-      body +
-      '<div style="height:8px"></div>' +
-      '<button class="cta ghost" type="button" data-close>关闭</button>'
-    );
+    copyText(url, 'Link copied');
   }
 
   /* ---------- Draw ---------- */
   var drawing = false;
-  var names = ['李***', '王***', '张***', '陈***', '赵***', '刘***', '周***', '林***'];
+  var NAMES = ['Alex***', 'Jordan***', 'Taylor***', 'Morgan***', 'Casey***', 'Riley***'];
 
   function confetti() {
     var colors = ['#ffd36b', '#ff6a3d', '#ff4d6d', '#7ee787', '#6cb6ff', '#c792ea'];
@@ -1201,86 +1424,120 @@
   function revealWinner(p) {
     if (drawing) return;
     drawing = true;
-
     if (!p.winner) {
       p.winner = {
-        name: names[Math.floor(Math.random() * names.length)],
+        name: NAMES[Math.floor(Math.random() * NAMES.length)],
         number: String(100000 + Math.floor(Math.random() * 900000))
       };
     }
-
     var drawEl = $('#draw');
     var title = $('#drawTitle');
     var num = $('#drawNum');
     var result = $('#drawResult');
-
     drawEl.hidden = false;
-    title.textContent = '开奖中…';
+    title.textContent = 'Drawing…';
     num.hidden = false;
     result.hidden = true;
     num.textContent = '000000';
-
     var roll = setInterval(function () {
       num.textContent = String(100000 + Math.floor(Math.random() * 900000));
     }, 60);
-
     setTimeout(function () {
       clearInterval(roll);
       num.hidden = true;
-      title.textContent = '开奖结果';
-      $('#winnerName').textContent = p.winner.name;
+      title.textContent = 'Winner';
+      $('#winnerName').textContent = (p.winner.userId && p.winner.userId === USER_ID) ? 'You' : p.winner.name;
       $('#winProduct').textContent = p.name;
       $('#winNumber').textContent = p.winner.number;
       result.hidden = false;
       renderCards();
       confetti();
+      track('draw_result', { id: p.id });
       drawing = false;
     }, 1800);
   }
 
-  $('#drawClose').addEventListener('click', function () {
-    $('#draw').hidden = true;
-    renderCards();
+  /* ---------- Events ---------- */
+  sheet.addEventListener('click', function (e) {
+    if (e.target.closest('[data-close]')) { closeSheet(); return; }
+
+    var qtyBtn = e.target.closest('[data-qty]');
+    if (qtyBtn) {
+      detailQty = Number(qtyBtn.dataset.qty);
+      sheet.querySelectorAll('[data-qty]').forEach(function (b) { b.classList.toggle('on', b === qtyBtn); });
+      setCost(detailQty);
+      return;
+    }
+
+    if (e.target.closest('#confirmBtn')) { joinNow(); return; }
+
+    var amountBtn = e.target.closest('[data-amount]');
+    if (amountBtn) {
+      payAmount = Number(amountBtn.dataset.amount);
+      sheet.querySelectorAll('[data-amount]').forEach(function (b) { b.classList.toggle('on', b === amountBtn); });
+      var pb = document.getElementById('payBtn');
+      if (pb) pb.textContent = 'Simulate payment ' + money(payAmount);
+      return;
+    }
+
+    var methodBtn = e.target.closest('[data-method]');
+    if (methodBtn) { payMethod = methodBtn.dataset.method; renderTopup(); return; }
+
+    if (e.target.closest('#payBtn')) { simulatePay(); return; }
+    if (e.target.closest('#copySync')) { copyText(USER_ID, 'Sync ID copied'); return; }
+    if (e.target.closest('#applySync')) { applySync(); return; }
   });
 
-  /* ---------- Tabs ---------- */
+  sheet.addEventListener('input', function (e) {
+    var el = e.target;
+    if (el.id === 'cardNumber') {
+      var d = el.value.replace(/\D/g, '').slice(0, 19);
+      el.value = d.replace(/(.{4})/g, '$1 ').trim();
+    } else if (el.id === 'cardExp') {
+      var v = el.value.replace(/\D/g, '').slice(0, 4);
+      el.value = v.length > 2 ? v.slice(0, 2) + '/' + v.slice(2) : v;
+    } else if (el.id === 'cardCvc') {
+      el.value = el.value.replace(/\D/g, '').slice(0, 4);
+    }
+  });
+
+  grid.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-open]');
+    if (t) openDetail(Number(t.dataset.open));
+  });
+  grid.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    var t = e.target.closest('[data-open]');
+    if (t && t.getAttribute('role') === 'button') { e.preventDefault(); openDetail(Number(t.dataset.open)); }
+  });
+
   $('#tabs').addEventListener('click', function (e) {
     var btn = e.target.closest('.tab');
     if (!btn) return;
     state.tab = btn.dataset.tab;
-    document.querySelectorAll('.tab').forEach(function (b) {
-      b.classList.toggle('active', b === btn);
-    });
+    document.querySelectorAll('.tab').forEach(function (b) { b.classList.toggle('active', b === btn); });
     renderCards();
+    track('switch_tab', { tab: state.tab });
   });
 
-  /* ---------- Bottom nav ---------- */
   document.querySelector('.bottom-nav').addEventListener('click', function (e) {
     var btn = e.target.closest('.bn-item');
     if (!btn) return;
     if (btn.id === 'myBtn') { openMy(); return; }
-    document.querySelectorAll('.bn-item').forEach(function (b) {
-      b.classList.toggle('active', b === btn);
-    });
-    if (btn.dataset.scroll === 'top') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    } else {
-      var section = document.getElementById('winners');
-      if (section) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    if (btn.id === 'shareBtn') { sharePage(); return; }
+    document.querySelectorAll('.bn-item').forEach(function (b) { b.classList.toggle('active', b === btn); });
+    if (btn.dataset.scroll === 'top') window.scrollTo({ top: 0, behavior: 'smooth' });
+    else document.getElementById('winners').scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
 
-  /* ---------- Misc ---------- */
+  $('#topupBtn').addEventListener('click', renderTopup);
   $('#rulesBtn').addEventListener('click', openRules);
+  $('#drawClose').addEventListener('click', function () { $('#draw').hidden = true; renderCards(); });
 
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
-    if (!$('#draw').hidden) {
-      $('#draw').hidden = true;
-      renderCards();
-    } else if (!overlay.hidden) {
-      closeSheet();
-    }
+    if (!$('#draw').hidden) { $('#draw').hidden = true; renderCards(); }
+    else if (!overlay.hidden) closeSheet();
   });
 
   /* ---------- Init ---------- */
@@ -1290,6 +1547,9 @@
   startMarquee();
   tick();
   setInterval(tick, 1000);
+  loadProducts().then(loadMe);
+  connectStream();
+  track('page_view');
 })();
 </script>
 </body>
